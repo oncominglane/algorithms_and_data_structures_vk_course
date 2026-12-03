@@ -1,0 +1,850 @@
+\documentclass[9pt,a4paper,landscape,twocolumn]{extarticle}
+\usepackage[a4paper,landscape,left=14mm,right=14mm,top=17mm,bottom=14mm,headheight=8mm,headsep=4mm,footskip=7mm,columnsep=9mm]{geometry}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage{cmap}
+\usepackage{PTSans}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{DejaVuSansMono}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{ragged2e}
+\definecolor{ink}{HTML}{1E293B}
+\definecolor{blue}{HTML}{0876BD}
+\definecolor{line}{HTML}{DAE4ED}
+\definecolor{codebg}{HTML}{F5F8FB}
+\definecolor{green}{HTML}{1F7852}
+\definecolor{slate}{HTML}{64748B}
+\color{ink}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,pdfauthor={Учебный конспект},pdftitle={Разбор ДЗ 1-4: Алгоритмы и структуры данных}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{slate} VK Education \quad/\quad Алгоритмы и структуры данных}
+\fancyhead[R]{\footnotesize\color{slate} Разбор ДЗ 1--4 \quad|\quad C++17}
+\fancyfoot[R]{\footnotesize\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.2pt plus .5pt minus .3pt}
+\linespread{1.09}
+\sloppy
+\lstdefinestyle{cppcompact}{
+  language=C++,basicstyle=\ttfamily\fontsize{7.15}{8.65}\selectfont,
+  keywordstyle=\color{blue},commentstyle=\color{slate},stringstyle=\color{green},
+  columns=fullflexible,keepspaces=true,showstringspaces=false,
+  frame=single,framerule=0.35pt,rulecolor=\color{line},
+  backgroundcolor=\color{codebg},xleftmargin=2pt,xrightmargin=2pt,
+  framesep=3pt,aboveskip=4pt,belowskip=5pt,
+  breaklines=true,breakatwhitespace=true,tabsize=4,
+  numbers=none,upquote=true
+}
+\lstset{style=cppcompact}
+\titleformat{\section}{\Large\bfseries\color{blue}}{}{0pt}{}
+\titlespacing{\section}{0pt}{11pt}{5pt}
+\newcommand{\tasktitle}[2]{\vspace{7pt}\noindent{\color{blue}\bfseries\large #1. #2}\par\vspace{2pt}}
+\newcommand{\minihead}[1]{\textbf{#1}\enspace}
+\newcommand{\reference}[1]{{\footnotesize\color{slate}\textit{Источник: #1}}\par}
+\begin{document}
+{\color{blue}\fontsize{19}{21}\selectfont\bfseries Разбор домашних заданий 1--4}\par
+{\fontsize{10}{12}\selectfont 26 задач по алгоритмам и структурам данных: условия, исходный C++-код и объяснения для устного ответа.}\par
+\vspace{3pt}
+{\color{slate}\footnotesize Код взят из hw1.cpp--hw4.cpp. Показаны функции без main и тестовых помощников. Для hw2 и hw4 общие структуры узлов приведены отдельно. Фрагменты доступны для компиляции в исходных файлах.}\par
+\vspace{3pt}\hrule\vspace{5pt}
+\section*{ДЗ №1 \;---\; Массивы}
+\tasktitle{1}{Развернуть часть массива}
+\minihead{Условие.} Дан массив и число k. Выполнить циклический сдвиг вправо на k элементов за линейное время, не создавая новый массив.
+{\color{slate}\footnotesize Вспомогательная функция:}
+\begin{lstlisting}
+void reverseRange(vector<int>& nums, int left, int right) 
+{
+    while (left < right) 
+    {
+        swap(nums[left], nums[right]);
+        ++left;
+        --right;
+    }
+}
+\end{lstlisting}
+{\color{slate}\footnotesize Основная функция:}
+\begin{lstlisting}
+void rotateArray(vector<int>& nums, int k) 
+{
+    int n = static_cast<int>(nums.size());
+    if (n == 0) return;
+
+    k %= n;
+
+    reverseRange(nums, 0, n - 1);
+    reverseRange(nums, 0, k - 1);
+    reverseRange(nums, k, n - 1);
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Используем три разворота. Сначала переворачиваем весь массив, затем первые k элементов и оставшиеся n-k. Например, [1,2,3,4,5,6,7] при k=3 превращается в [5,6,7,1,2,3,4]. Каждый элемент участвует в константном числе обменов. k\%=n нормализует большие сдвиги; для пустого массива есть ранний выход.
+\minihead{Уточнение.} Важно: корректность опирается на неотрицательный k; при k=0 оба локальных разворота ничего не меняют.
+\minihead{Возможный вопрос.} \emph{Зачем три разворота, а не сдвиг по одному?} Наивное перемещение повторяется k раз и может стоить O(nk); три разворота обходят массив лишь константное число раз.
+\minihead{Сложность.} O(n) по времени, O(1) дополнительной памяти.
+\reference{Семинар 2, слайды 16--22.}
+\tasktitle{2}{Слияние двух отсортированных массивов}
+\minihead{Условие.} Объединить два возрастающих массива a и b в один отсортированный массив.
+\begin{lstlisting}
+vector<int> mergeSortedArrays( 
+    const vector<int>& a, 
+    const vector<int>& b
+) 
+{
+    vector<int> result;
+    result.reserve(a.size() + b.size());
+
+    size_t i = 0, j = 0;
+
+    while (i < a.size() && j < b.size()) 
+    {
+        if (a[i] <= b[j])
+        {
+            result.push_back(a[i]);
+            i++;
+        }
+        else
+        {
+            result.push_back(b[j]);
+            j++;
+        }
+    }
+
+    while (i < a.size()) 
+    {
+        result.push_back(a[i]); 
+        i++;
+    }
+
+    while (j < b.size())
+    {
+        result.push_back(b[j]);
+        j++;
+    }
+
+    return result;
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Два индекса i и j указывают на первые ещё не взятые элементы. В результат добавляем меньший из них и продвигаем соответствующий индекс. Когда один массив исчерпан, дописываем остаток второго. Инвариант: result всегда отсортирован и содержит минимальные из уже просмотренных элементов. При равенстве сначала берётся a[i], что сохраняет порядок в пределах массивов.
+\minihead{Уточнение.} Индексы не двигаются одновременно: из каждой пары забираем только один элемент. reserve заранее выделяет ёмкость, но не меняет размер result.
+\minihead{Возможный вопрос.} \emph{Почему нужен цикл для остатков?} Как только один массив закончился, элементы другого уже отсортированы; их можно дописать без сравнений.
+\minihead{Сложность.} O(n+m) по времени; O(n+m) памяти для результата.
+\reference{Семинар 2, слайды 23--30.}
+\tasktitle{3}{Слияние массивов in-place}
+\minihead{Условие.} Первый массив содержит m отсортированных значений и свободный хвост под второй массив. Слить без создания третьего массива.
+\begin{lstlisting}
+void mergeSortedArraysInPlace(
+    vector<int>& a,
+    int m,
+    const vector<int>& b
+)
+{
+    int i = m - 1;
+    int j = static_cast<int>(b.size()) - 1;
+    int k = m + j;
+
+    while (j >= 0) 
+    {
+        if (i >= 0 && a[i] > b[j]) 
+        {
+            a[k] = a[i];
+            i--;
+        }
+        else 
+        {    
+            a[k] = b[j];
+            j--;
+        }
+        k--;
+    }
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Читаем оба массива с конца: i=m-1, j=|b|-1; k указывает на последнюю ячейку a. Наибольшее из оставшихся значений записываем в a[k]. Заполнение справа налево не затирает ещё не прочитанные элементы первого массива. Цикл продолжается, пока не исчерпан b; оставшаяся часть a уже стоит правильно. Условие: a изначально имеет размер m+|b|.
+\minihead{Уточнение.} Если в a больше нет элементов, копируем остаток b; если b кончился, оставшаяся часть a остаётся на месте.
+\minihead{Возможный вопрос.} \emph{Почему начинаем с конца?} Если заполнять слева, перезапишем ещё не прочитанные числа a; справа свободное место уже зарезервировано.
+\minihead{Сложность.} O(m+n) по времени и O(1) дополнительной памяти.
+\reference{Семинар 2, слайды 33--42.}
+\tasktitle{4}{Сортировка массива из 0 и 1}
+\minihead{Условие.} Переставить нули в начало, единицы в конец за один проход и без дополнительных массивов.
+\begin{lstlisting}
+void sortBinaryArray(vector<int>& nums) 
+{
+    int left = 0;
+    int right = static_cast<int>(nums.size()) - 1;
+
+    while (left < right) 
+    {
+        if (nums[left] == 0) 
+            left++;
+        else if (nums[right] == 1) 
+            right--;
+        else 
+        {
+            swap(nums[left], nums[right]);
+            left++;
+            right--;
+        }
+    }
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Два указателя сужают неизвестную часть: слева пропускаем готовые нули, справа -- готовые единицы. Если слева 1, а справа 0, обмениваем их и сдвигаем оба указателя. В каждый момент вне [left,right] элементы стоят в верных группах; длина неизвестного интервала строго уменьшается.
+\minihead{Уточнение.} Инвариант границ: всё строго левее left -- нули, всё строго правее right -- единицы.
+\minihead{Возможный вопрос.} \emph{Почему не требуются вложенные циклы?} Каждая итерация сдвигает хотя бы один указатель, поэтому суммарно перемещений не более n.
+\minihead{Сложность.} O(n) по времени и O(1) памяти.
+\reference{Семинар 2, слайды 61--72.}
+\tasktitle{5}{Задача флага Нидерландов}
+\minihead{Условие.} Отсортировать массив, состоящий из 0, 1 и 2, за линейное время.
+\begin{lstlisting}
+void sortColors(vector<int>& nums) 
+{
+    int low = 0;
+    int mid = 0;
+    int high = static_cast<int>(nums.size()) - 1;
+
+    while (mid <= high) {
+        if (nums[mid] == 0) 
+        {
+            swap(nums[low], nums[mid]);
+            low++;
+            mid++;
+        }   
+        else if (nums[mid] == 1) 
+            mid++;
+        else 
+        {
+            swap(nums[mid], nums[high]);
+            high--;
+        }
+    }
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Три указателя делят массив на четыре области: [0,low) -- нули, [low,mid) -- единицы, [mid,high] -- ещё не рассмотренные, (high,n) -- двойки. При 0 меняем с low и увеличиваем low,mid; при 1 увеличиваем mid; при 2 меняем с high и уменьшаем high. После обмена с high индекс mid не двигаем: пришедший элемент пока неизвестен.
+\minihead{Уточнение.} Когда mid становится больше high, неопределённая область пуста, и массив полностью разбит на три отсортированные группы.
+\minihead{Возможный вопрос.} \emph{Почему после обмена с high не увеличиваем mid?} С правой границы мог прийти 0, 1 или 2; сперва необходимо проверить этот элемент.
+\minihead{Сложность.} O(n) по времени, O(1) по памяти.
+\reference{Семинар 2, слайды 74--85.}
+\tasktitle{6}{Передвинуть чётные числа вперёд}
+\minihead{Условие.} Перенести все чётные элементы массива перед нечётными, сохранив порядок чётных чисел.
+\begin{lstlisting}
+void moveEvenFirst(vector<int>& nums) 
+{
+    int evenIndex = 0;
+
+    for (int i = 0; i < static_cast<int>(nums.size()); ++i) 
+    {
+        if (nums[i] % 2 == 0) 
+        {
+            swap(nums[i], nums[evenIndex]);
+            ++evenIndex;
+        }
+    }
+}
+\end{lstlisting}
+\minihead{Как объяснить.} evenIndex обозначает начало области, куда будет поставлено следующее чётное. Просматриваем массив слева направо: при встрече чётного меняем его с nums[evenIndex] и увеличиваем evenIndex. Поэтому найденные чётные записываются в том же порядке, что во входе: 2,4,8 останутся 2,4,8. Порядок нечётных при таких обменах может измениться -- условие требует сохранять именно порядок чётных.
+\minihead{Уточнение.} Граница evenIndex после прохода равна общему числу чётных элементов; слева лежат все чётные в исходном порядке.
+\minihead{Возможный вопрос.} \emph{Сохраняется ли весь исходный порядок?} Нет: порядок чётных сохраняется, а нечётные могут переставиться. Это надо отличать от полной устойчивой перегруппировки.
+\minihead{Сложность.} O(n) по времени и O(1) по памяти.
+\reference{Семинар 2, слайды 86--92.}
+\tasktitle{7}{Нули в конец}
+\minihead{Условие.} Перенести все нули в конец, сохранив относительный порядок ненулевых элементов.
+\begin{lstlisting}
+void moveZeroes(vector<int>& nums) 
+ {
+    int nonZeroIndex = 0;
+
+    for (int i = 0; i < static_cast<int>(nums.size()); ++i) 
+    {
+        if (nums[i] != 0) 
+        {
+            swap(nums[i], nums[nonZeroIndex]);
+            ++nonZeroIndex;
+        }
+    }
+}
+\end{lstlisting}
+\minihead{Как объяснить.} nonZeroIndex указывает на первую позицию после собранного префикса ненулевых значений. При каждом nums[i]!=0 меняем местами nums[i] и nums[nonZeroIndex], затем двигаем границу. Ненулевые элементы проходят слева направо и записываются последовательно, поэтому их порядок сохраняется. После обработки все непустые позиции стоят в начале, а нули оказываются справа.
+\minihead{Уточнение.} После просмотра индекса i суффикс между nonZeroIndex и i состоит только из нулей; перенос очередного ненулевого безопасен.
+\minihead{Возможный вопрос.} \emph{Почему порядок ненулевых чисел сохраняется?} Они попадают в готовый префикс строго в порядке просмотра, а обмены происходят только с нулями.
+\minihead{Сложность.} O(n) по времени, O(1) памяти.
+\reference{Семинар 2, слайды 93--94 (условие); код -- из hw1.cpp.}
+
+
+\section*{ДЗ №2 \;---\; Связные списки и два указателя}
+\minihead{Общая структура узла:} Используется во всех функциях со списками.
+\begin{lstlisting}
+struct ListNode
+{
+    int val;
+    ListNode* next;
+
+    ListNode(int value, ListNode* nextNode = nullptr)
+        : val(value), next(nextNode) {}
+};
+\end{lstlisting}
+\tasktitle{1}{Развернуть односвязный список}
+\minihead{Условие.} Изменить порядок узлов односвязного списка, развернув ссылки без создания нового списка.
+{\color{slate}\footnotesize Итеративный вариант:}
+\begin{lstlisting}
+ListNode* reverseLinkedList(ListNode* head)
+{
+    if (head == nullptr || head->next == nullptr) {
+        return head;
+    }
+
+    ListNode* prev = nullptr;
+    ListNode* current = head;
+
+    while (current != nullptr)
+    {
+        ListNode* next = current->next;
+        current->next = prev;
+        prev = current;
+        current = next;
+    }
+
+    return prev;
+}
+\end{lstlisting}
+{\color{slate}\footnotesize Рекурсивный вариант:}
+\begin{lstlisting}
+ListNode* reverseLinkedListRecursive(ListNode* head) 
+{
+    if (head == nullptr || head->next == nullptr) {
+        return head;
+    }
+    
+    ListNode* newHead = reverseLinkedListRecursive(head->next);
+    
+    head->next->next = head;
+    head->next = nullptr; 
+    
+    return newHead;
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Итеративно храним prev, current и next: сначала сохраняем исходный current->next, затем перенаправляем current->next на prev и сдвигаем указатели. В конце prev -- новая голова. Рекурсивная версия разворачивает хвост, а на возврате меняет направление связи head->next->next=head. Она короче, но расходует память стека. Оба варианта возвращают новую голову и корректно обрабатывают пустой список.
+\minihead{Уточнение.} Инвариант итеративного метода: цепочка от prev уже развёрнута, а от current ещё идёт в исходном направлении.
+\minihead{Возможный вопрос.} \emph{Зачем сохранять next до изменения ссылки?} После current->next = prev исходная ссылка будет потеряна; переменная next удерживает непройденный хвост списка.
+\minihead{Сложность.} Итеративно: O(n) времени, O(1) памяти; рекурсивно: O(n) времени, O(n) стека.
+\reference{Семинар 4, слайды 8--12.}
+\tasktitle{2}{Найти середину списка}
+\minihead{Условие.} Найти средний узел за один проход без дополнительной памяти.
+\begin{lstlisting}
+ListNode* middleNode(ListNode* head)
+{
+    ListNode* slow = head;
+    ListNode* fast = head;
+
+    while (fast != nullptr && fast->next != nullptr)
+    {
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+
+    return slow;
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Два указателя стартуют в голове. slow сдвигается на один узел, fast -- на два. Пока быстрый указатель достигает конца, медленный успевает пройти половину пути. В списке чётной длины эта реализация возвращает вторую из двух середин: [1,2,3,4] -> узел 3. Проверка fast \&\& fast->next предотвращает обращение к пустому указателю.
+\minihead{Уточнение.} На каждой итерации slow проходит один узел, а fast -- два; потому конец списка у fast совпадает с половиной пути slow.
+\minihead{Возможный вопрос.} \emph{Какую середину вернёт функция при чётной длине?} Вторую: fast завершит обход на шаг раньше slow, поэтому для четырёх узлов ответом будет третий.
+\minihead{Сложность.} O(n) по времени, O(1) по памяти.
+\reference{Семинар 4, слайды 13--18.}
+\tasktitle{3}{Удалить элемент списка}
+\minihead{Условие.} Удалить из односвязного списка узлы со значением val, не формируя новый список.
+\begin{lstlisting}
+ListNode* removeElements(ListNode* head, int val)
+{
+    ListNode dummy(0, head);
+    ListNode* prev = &dummy;
+    ListNode* current = head;
+
+    while (current != nullptr)
+    {
+        if (current->val == val)
+        {
+            prev->next = current->next;
+            delete current;
+            current = prev->next;
+        }
+        else
+        {
+            prev = current;
+            current = current->next;
+        }
+    }
+
+    return dummy.next;
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Временный dummy перед головой избавляет от отдельного случая удаления первого узла. prev указывает на последний сохранённый узел, current -- на проверяемый. При совпадении перенаправляем prev->next через удаляемый элемент и вызываем delete; иначе сдвигаем оба указателя. Функция удаляет ВСЕ совпадения, а не только первое. Узлы должны быть выделены через new.
+\minihead{Уточнение.} При удалении prev остаётся на прежнем месте, поскольку следующий узел тоже может иметь значение val.
+\minihead{Возможный вопрос.} \emph{Почему используется фиктивный узел dummy?} Он делает удаление головы обычным случаем переназначения prev->next; сам dummy находится на стеке.
+\minihead{Сложность.} O(n) времени, O(1) дополнительной памяти.
+\reference{Семинар 4, слайды 19--23.}
+\tasktitle{4}{Является ли одна строка исходной для другой}
+\minihead{Условие.} Проверить, можно ли получить b из a добавлением символов без изменения порядка символов a (подпоследовательность).
+\begin{lstlisting}
+bool isSubsequence(const string& a, const string& b)
+{
+    size_t i = 0;
+    size_t j = 0;
+
+    while (i < a.size() && j < b.size())
+    {
+        if (a[i] == b[j])
+            i++;
+        j++;
+    }
+
+    return i == a.size();
+}
+\end{lstlisting}
+\minihead{Как объяснить.} i указывает на очередной обязательный символ a, j сканирует b. При совпадении a[i]==b[j] сдвигаем i; j сдвигаем всегда. Если к концу достигли i==|a|, все буквы a нашлись в нужном порядке. Символы не обязаны идти подряд: "abc" подходит к "ahbgdc". Пустая a всегда является подпоследовательностью.
+\minihead{Уточнение.} Если a пуста, результат true; если длина a больше b, найти все её символы заведомо не получится.
+\minihead{Возможный вопрос.} \emph{Чем подпоследовательность отличается от подстроки?} В подпоследовательности допустимы пропуски между найденными символами, но порядок сохраняется; подстрока должна идти подряд.
+\minihead{Сложность.} O(|b|) времени, O(1) памяти.
+\reference{Семинар 4, слайды 33--49.}
+\tasktitle{5}{Поиск пары с заданной суммой}
+\minihead{Условие.} В отсортированном массиве определить, существуют ли два различных элемента с суммой target.
+\begin{lstlisting}
+bool hasPairWithSum(const vector<int>& nums, int target)
+{
+    size_t left = 0;
+    size_t right = nums.size();
+
+    while (right - left > 1)
+    {
+        long long sum = 1LL * nums[left] + nums[right - 1];
+        if (sum == target)
+            return true;
+        if (sum < target)
+            left++;
+        else
+            right--;
+    }
+
+    return false;
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Сравниваем крайние элементы. Если сумма меньше target, увеличиваем левый индекс; иначе уменьшаем правую границу: сортировка гарантирует, что исключённые значения не помогут. Здесь right -- исключающая граница, поэтому последний рассматриваемый индекс right-1. Цикл останавливается, когда осталось менее двух элементов; один индекс дважды не используем.
+\minihead{Уточнение.} Сумма вычисляется через long long во избежание переполнения при больших значениях int.
+\minihead{Возможный вопрос.} \emph{Почему нельзя применить тот же алгоритм без сортировки?} После сдвига одного указателя мы отбрасываем целую группу пар; корректность такого исключения основана именно на упорядоченности.
+\minihead{Сложность.} O(n) времени, O(1) памяти.
+\reference{Семинар 2, слайды 5--9.}
+\tasktitle{6}{Палиндром}
+\minihead{Условие.} Определить, читается ли строка одинаково слева направо и справа налево.
+\begin{lstlisting}
+bool isPalindrome(const string& s)
+{
+    size_t left = 0;
+    size_t right = s.size();
+
+    while (left < right)
+    {
+        right--;
+        if (s[left] != s[right])
+            return false;
+        left++;
+    }
+
+    return true;
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Сравниваем симметричные символы. left идёт от начала, right изначально равен длине строки (исключающая граница), поэтому в цикле сначала выполняется right--. При первом различии возвращаем false. Если пары кончились, возвращаем true. Пустая строка и строка из одного символа считаются палиндромами.
+\minihead{Уточнение.} Сравнение посимвольное и регистрозависимое; алгоритм не игнорирует пробелы и знаки препинания.
+\minihead{Возможный вопрос.} \emph{Как обрабатываются нечётная длина и пустая строка?} Центральный символ сравнивать с собой не нужно, а для пустой строки цикл вообще не начинается: оба случая дают true.
+\minihead{Сложность.} O(n) времени, O(1) памяти.
+\reference{Семинар 4, слайды 50--61.}
+\tasktitle{7}{Удалить дубликаты из отсортированного массива}
+\minihead{Условие.} Оставить по одному экземпляру каждого числа без нового массива.
+\begin{lstlisting}
+void removeDuplicates(vector<int>& nums)
+{
+    if (nums.empty())
+        return;
+
+    size_t slow = 1;
+    for (size_t fast = 1; fast < nums.size(); fast++)
+    {
+        if (nums[fast] != nums[slow - 1])
+        {
+            nums[slow] = nums[fast];
+            slow++;
+        }
+    }
+    nums.resize(slow);
+}
+\end{lstlisting}
+\minihead{Как объяснить.} slow указывает позицию для следующего нового значения, fast просматривает вход. Сравниваем nums[fast] с последним оставленным nums[slow-1]. Если значения различаются, переписываем его в nums[slow] и продвигаем slow. В конце resize(slow) сокращает логический размер вектора; отсутствие повторов гарантировано сортировкой входа.
+\minihead{Уточнение.} resize изменяет длину вектора, но новых массивов вручную не создаём; прежние значения после slow не входят в результат.
+\minihead{Возможный вопрос.} \emph{Что хранится слева от slow?} Уникальный отсортированный префикс; slow всегда указывает позицию следующего нового значения.
+\minihead{Сложность.} O(n) времени, O(1) дополнительной памяти.
+\reference{В семинарах прямого решения нет; техника двух указателей: семинар 2.}
+\tasktitle{8}{Слияние двух отсортированных списков}
+\minihead{Условие.} Объединить два отсортированных односвязных списка, меняя только ссылки существующих узлов.
+\begin{lstlisting}
+ListNode* mergeSortedLists(ListNode* list1, ListNode* list2)
+{
+    ListNode dummy(0);
+    ListNode* tail = &dummy;
+
+    while (list1 != nullptr && list2 != nullptr)
+    {
+        if (list1->val <= list2->val)
+        {
+            tail->next = list1;
+            list1 = list1->next;
+        }
+        else
+        {
+            tail->next = list2;
+            list2 = list2->next;
+        }
+        tail = tail->next;
+    }
+
+    tail->next = list1 != nullptr ? list1 : list2;
+    return dummy.next;
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Создаём фиктивный dummy на стеке и указатель tail на конец результата. В цикле выбираем меньшую голову двух списков, присоединяем её к tail и продвигаем именно соответствующий вход. Когда один список кончился, цепляем оставшуюся часть второго целиком. Узлы не копируются и не создаются; dummy.next становится новой головой.
+\minihead{Уточнение.} Когда один список закончился, его оставшийся сосед уже отсортирован, поэтому tail->next может сразу указывать на весь остаток.
+\minihead{Возможный вопрос.} \emph{Копируются ли узлы и можно ли вернуть dummy.next?} Нет, перенастраиваются только ссылки; dummy расположен на стеке, но возвращаемый указатель ведёт к существующему узлу списка.
+\minihead{Сложность.} O(n+m) времени, O(1) дополнительной памяти.
+\reference{Семинар 4, слайд 71 -- постановка; реализация -- из hw2.cpp.}
+
+
+\section*{ДЗ №3 \;---\; Бинарный поиск и хеш-таблицы}
+\tasktitle{1}{Целая часть квадратного корня}
+\minihead{Условие.} Для неотрицательного числа target найти floor(sqrt(target)) без встроенной функции корня.
+\begin{lstlisting}
+int binarySearchSqrt(int target)
+{
+    int left = 0;
+    int right = target;
+
+    while (left <= right)
+    {
+        int middle = left + (right - left) / 2;
+        long long square = 1LL * middle * middle;
+
+        if (square > target)
+        {
+            right = middle - 1;
+            continue;
+        }
+        if (square < target)
+        {
+            left = middle + 1;
+            continue;
+        }
+        return middle;
+    }
+
+    return right;
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Бинарным поиском ищем ответ на [0,target]. Проверяем квадрат middle (в long long, чтобы не переполнить int). Если квадрат велик, уменьшаем правую границу; если мал, увеличиваем левую. Если точное совпадение не найдено, после остановки right -- максимальное целое, квадрат которого не превосходит target. Например, для 8 ответ 2.
+\minihead{Уточнение.} Предполагается target >= 0; умножение на 1LL исключает 32-битное переполнение при возведении middle в квадрат.
+\minihead{Возможный вопрос.} \emph{Почему после цикла возвращается right, а не left?} right -- последний кандидат, чей квадрат не превосходит target; left уже указывает на первый слишком большой.
+\minihead{Сложность.} O(log(target+1)) времени, O(1) памяти.
+\reference{Семинар 8, слайды 3--8; лекция 5.}
+\tasktitle{2}{Очень лёгкая задача: два ксерокса}
+\minihead{Условие.} Имея один исходный документ и два ксерокса со временем x и y за страницу, найти минимум времени для n дополнительных копий.
+\begin{lstlisting}
+long long copyTime(int n, int x, int y)
+{
+    if (n == 0)
+        return 0;
+
+    long long left = 0;
+    long long right = 1LL * (n - 1) * max(x, y);
+
+    while (left + 1 < right)
+    {
+        long long middle = left + (right - left) / 2;
+
+        if (middle / x + middle / y < n - 1)
+            left = middle;
+        else
+            right = middle;
+    }
+
+    return right + min(x, y);
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Первую копию можно получить только на одном аппарате за min(x,y). Затем оба работают одновременно. За дополнительные t единиц времени они изготовят floor(t/x)+floor(t/y) копий, поэтому проверка >=n-1 монотонна. Бинарным поиском находим минимальное достаточное t и прибавляем время первой копии. Верхняя граница (n-1)*max(x,y) заведомо достаточна; n=0 обрабатывается отдельно.
+\minihead{Уточнение.} Предикат ``за t секунд хватает копий'' монотонен: если времени хватает, при большем t копий будет не меньше.
+\minihead{Возможный вопрос.} \emph{Почему нельзя сразу пользоваться двумя ксероксами?} Вначале существует всего один оригинал: второму аппарату ещё нечего копировать. После первой копии оба могут работать независимо.
+\minihead{Сложность.} O(log(1+n*max(x,y))) времени, O(1) памяти.
+\reference{Семинар 8, слайды 9--15.}
+\tasktitle{3}{Накормить животных}
+\minihead{Условие.} Каждое животное требует порцию не меньше заданной величины, одна порция кормит не более одного животного. Максимизировать число накормленных.
+\begin{lstlisting}
+int feedAnimals(vector<int> animals, vector<int> food)
+{
+    if (animals.empty() || food.empty())
+        return 0;
+
+    sort(animals.begin(), animals.end());
+    sort(food.begin(), food.end());
+
+    size_t count = 0;
+    for (int portion : food)
+    {
+        if (portion >= animals[count])
+            count++;
+        if (count == animals.size())
+            break;
+    }
+
+    return static_cast<int>(count);
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Сортируем потребности животных и размеры порций. Затем для каждой порции пытаемся накормить самое неприхотливое ещё голодное животное. Если порция мала, она не подойдёт никому из оставшихся; если достаточна, безопасно отдать её этому животному, сохранив более крупные порции для более требовательных. Поскольку аргументы передаются по значению, входные векторы копируются.
+\minihead{Уточнение.} При порции меньше текущей потребности пропускаем её: всем следующим животным требуется не меньше еды.
+\minihead{Возможный вопрос.} \emph{Почему жадный выбор не ухудшает результат?} Если порция подошла самому неприхотливому животному, отдавать её более требовательному нет смысла: это может оставить маленькие порции бесполезными.
+\minihead{Сложность.} O(n log n + m log m) времени; O(n+m) памяти на копии аргументов.
+\reference{Семинар 8, слайды 16--24.}
+\tasktitle{4}{Найти разницу между строками}
+\minihead{Условие.} Строка b получена перемешиванием символов a и добавлением ровно одной буквы. Найти эту букву.
+\begin{lstlisting}
+string extraLetter(const string& a, const string& b)
+{
+    unordered_map<char, int> counts;
+    for (char letter : b)
+        counts[letter]++;
+
+    for (char letter : a)
+    {
+        auto it = counts.find(letter);
+        if (it != counts.end())
+            it->second--;
+    }
+
+    for (const auto& entry : counts)
+    {
+        if (entry.second > 0)
+            return string(1, entry.first);
+    }
+
+    return "";
+}
+\end{lstlisting}
+\minihead{Как объяснить.} В unordered\_map подсчитываем частоты всех символов b, затем для каждого символа a уменьшаем его счётчик. Единственная положительная частота принадлежит добавленной букве, её и возвращаем. Метод не зависит от перестановки символов и корректен при повторениях. Реализация работает с элементами char (байтами), а не Unicode-символами.
+\minihead{Уточнение.} Вычитание частот работает и при повторяющихся буквах: после взаимного сокращения остаётся единственная добавленная.
+\minihead{Возможный вопрос.} \emph{Можно ли вместо хеш-таблицы использовать XOR?} Да, если строка b содержит ровно один дополнительный байт: XOR всех байтов a и b оставит код именно этого байта.
+\minihead{Сложность.} В среднем O(|a|+|b|) времени и O(k) памяти, где k -- число разных символов.
+\reference{Семинар 8, слайды 25--32.}
+\tasktitle{5}{Сумма двух элементов массива}
+\minihead{Условие.} В неотсортированном массиве найти индексы двух РАЗНЫХ элементов с суммой target.
+\begin{lstlisting}
+vector<int> twoSum(const vector<int>& nums, int target)
+{
+    unordered_map<long long, int> cache;
+    for (int i = 0; i < static_cast<int>(nums.size()); i++)
+        cache[nums[i]] = i;
+
+    for (int i = 0; i < static_cast<int>(nums.size()); i++)
+    {
+        long long diff = 1LL * target - nums[i];
+        auto it = cache.find(diff);
+        if (it != cache.end() && it->second != i)
+            return {i, it->second};
+    }
+
+    return {};
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Первым проходом строим хеш-таблицу значение -> индекс. Вторым для каждого nums[i] ищем дополнение target-nums[i]. Совпадающий индекс отбрасываем, чтобы не использовать один элемент дважды. Сложность ожидаемо линейная благодаря unordered\_map. Значение diff и ключи таблицы -- long long: это защищает от переполнения при вычитании.
+\minihead{Уточнение.} В отличие от Two Sum для отсортированного массива, порядок элементов здесь не помогает; хеш-таблица даёт быстрый поиск дополнения.
+\minihead{Возможный вопрос.} \emph{Как обрабатываются одинаковые элементы, например [3,3]?} В словаре для 3 хранится один индекс; при проверке другого индекса условие it->second != i разрешит корректную пару.
+\minihead{Сложность.} O(n) времени в среднем и O(n) памяти.
+\reference{Семинар 8, слайды 33--37.}
+\tasktitle{6}{Группировка анаграмм}
+\minihead{Условие.} Разбить массив строк на группы, в которых все строки отличаются только перестановкой символов.
+\begin{lstlisting}
+vector<vector<string>> groupAnagrams(const vector<string>& strs)
+{
+    unordered_map<string, size_t> groups;
+    vector<vector<string>> result;
+
+    for (const string& word : strs)
+    {
+        array<size_t, 256> counts{};
+        for (unsigned char letter : word)
+            counts[letter]++;
+
+        string key;
+        for (size_t count : counts)
+            key += to_string(count) + '#';
+
+        auto it = groups.find(key);
+        if (it == groups.end())
+        {
+            groups[key] = result.size();
+            result.push_back({word});
+        }
+        else
+            result[it->second].push_back(word);
+    }
+
+    return result;
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Для каждого слова считаем частоты 256 возможных значений байта и превращаем их в ключ вроде "1\#0\#2\#...". Одинаковые векторы частот означают анаграммы независимо от порядка букв. Хеш-таблица key -> индекс группы позволяет помещать каждое слово сразу в нужный подмассив. Разделитель \# не даёт неоднозначно склеить числа частот.
+\minihead{Уточнение.} Массив на 256 ячеек итерируется как частоты байтов; для Unicode-текста потребуется учитывать кодовые точки, а не байты UTF-8.
+\minihead{Возможный вопрос.} \emph{Почему ключом служит не отсортированное слово?} Одинаковые частоты символов тоже однозначно характеризуют анаграммы и позволяют избежать сортировки каждого слова.
+\minihead{Сложность.} O(L+256s) времени в среднем и памяти для ключей и результата; L -- общая длина строк, s -- число слов.
+\reference{Семинар 8, слайд 57 -- условие; решение -- из hw3.cpp.}
+
+
+\section*{ДЗ №4 \;---\; Бинарные деревья}
+\minihead{Общая структура узла:} Поля left и right хранят ссылки на детей.
+\begin{lstlisting}
+struct TreeNode
+{
+    int val;
+    TreeNode* left = nullptr;
+    TreeNode* right = nullptr;
+
+    explicit TreeNode(int value) : val(value) {}
+};
+\end{lstlisting}
+\tasktitle{1}{Восстановление дерева из массива}
+\minihead{Условие.} Восстановить бинарное дерево, представленное массивом с индексами как у двоичной кучи; отсутствующие узлы обозначаются nullopt.
+\begin{lstlisting}
+TreeNode* buildTree(const vector<optional<int>>& values, size_t i = 0)
+{
+    if (i >= values.size() || !values[i])
+        return nullptr;
+
+    TreeNode* root = new TreeNode(*values[i]);
+    // Guard the arithmetic as well as the array bounds.
+    if (i < values.size() / 2)
+    {
+        root->left = buildTree(values, 2 * i + 1);
+        root->right = buildTree(values, 2 * i + 2);
+    }
+    return root;
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Создаём корень по индексу i. Его левый потомок располагается в 2i+1, правый -- в 2i+2; для них рекурсивно вызываем ту же функцию. При выходе за границы или nullopt возвращаем nullptr. Защита i<values.size()/2 исключает ненужные вычисления индексов. ВАЖНО: это индексное представление с пропусками, а не произвольная компактная запись BFS без пустых ячеек.
+\minihead{Уточнение.} Вход интерпретируется как дерево по индексам, а не BST: при построении значения узлов никак не сортируются.
+\minihead{Возможный вопрос.} \emph{Можно ли использовать этот метод для любого массива BFS?} Только если позиции соответствуют схеме двоичной кучи, включая пустые места; для компактной BFS-записи нужна другая логика.
+\minihead{Сложность.} O(n) времени; O(n) памяти на узлы, дополнительно O(h) стека рекурсии.
+\reference{Семинар 13, слайды 3--9.}
+\tasktitle{2}{Симметричное бинарное дерево}
+\minihead{Условие.} Определить, является ли дерево зеркально симметричным относительно вертикальной оси.
+{\color{slate}\footnotesize Проверка зеркальности:}
+\begin{lstlisting}
+bool isMirror(const TreeNode* a, const TreeNode* b)
+{
+    if (!a || !b)
+        return a == b;
+    return a->val == b->val && isMirror(a->left, b->right)
+           && isMirror(a->right, b->left);
+}
+\end{lstlisting}
+{\color{slate}\footnotesize Основная проверка:}
+\begin{lstlisting}
+bool isSymmetric(const TreeNode* root)
+{
+    return !root || isMirror(root->left, root->right);
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Проверяем попарно зеркальные узлы. Два пустых поддерева симметричны; если пусто только одно -- нет. Значения существующих узлов должны совпасть, причём сравниваются a.left с b.right и a.right с b.left. isSymmetric запускает проверку от двух детей корня. Пустое дерево считается симметричным.
+\minihead{Уточнение.} Проверка требует и равенства значений, и одинаковой зеркальной формы; совпадение только значений недостаточно.
+\minihead{Возможный вопрос.} \emph{Почему сравниваются a.left и b.right?} При зеркальном отражении левый потомок одного поддерева должен соответствовать правому потомку другого.
+\minihead{Сложность.} O(n) времени, O(h) памяти стека; для вырожденного дерева O(n) стека.
+\reference{Семинар 13, слайды 10--27.}
+\tasktitle{3}{Минимальная глубина бинарного дерева}
+\minihead{Условие.} Найти минимальную глубину от корня до ближайшего листа.
+\begin{lstlisting}
+int minDepth(const TreeNode* root)
+{
+    if (!root)
+        return 0;
+    queue<const TreeNode*> nodes;
+    nodes.push(root);
+    int depth = 1;
+    while (!nodes.empty())
+    {
+        size_t count = nodes.size();
+        while (count-- > 0)
+        {
+            const TreeNode* node = nodes.front();
+            nodes.pop();
+            if (!node->left && !node->right)
+                return depth;
+            if (node->left) nodes.push(node->left);
+            if (node->right) nodes.push(node->right);
+        }
+        depth++;
+    }
+    return depth;
+}
+\end{lstlisting}
+\minihead{Как объяснить.} BFS обходит узлы по уровням: очередь сначала содержит корень, затем добавляются его дети. count -- число узлов именно текущего уровня. Первый встреченный лист (оба потомка nullptr) гарантированно имеет минимальную глубину, потому что более глубокие уровни ещё не исследованы. В этом коде глубина измеряется количеством узлов: у одиночного корня она равна 1.
+\minihead{Уточнение.} count фиксирует размер текущего уровня до добавления детей, поэтому depth увеличивается строго после его полного просмотра.
+\minihead{Возможный вопрос.} \emph{Почему нельзя принять узел с одним отсутствующим ребёнком за лист?} Лист -- узел без ОБОИХ детей; иначе можно ошибочно вернуть слишком маленькую глубину.
+\minihead{Сложность.} O(n) времени, O(n) памяти очереди в худшем случае.
+\reference{Семинар 13, слайды 28--33 (там показан DFS).}
+\tasktitle{4}{Произведение минимума и максимума BST}
+\minihead{Условие.} Для бинарного дерева ПОИСКА вычислить произведение минимального и максимального значений.
+\begin{lstlisting}
+optional<long long> minMaxProduct(const TreeNode* root)
+{
+    if (!root)
+        return nullopt;
+    const TreeNode* smallest = root;
+    const TreeNode* largest = root;
+    while (smallest->left) smallest = smallest->left;
+    while (largest->right) largest = largest->right;
+    return 1LL * smallest->val * largest->val;
+}
+\end{lstlisting}
+\minihead{Как объяснить.} В BST все значения слева меньше узла, справа -- больше. Поэтому минимум расположен в самом левом узле, максимум -- в самом правом. Идём по цепочкам left и right без обхода всего дерева, затем умножаем через 1LL, чтобы избежать переполнения int. Для пустого дерева возвращается nullopt; для одного узла получаем его квадрат. Для обычного бинарного дерева этот способ НЕверен.
+\minihead{Уточнение.} Высота h равна длине максимального пути; в сбалансированном BST h порядка log n, в вырожденном -- порядка n.
+\minihead{Возможный вопрос.} \emph{Что сломается на обычном бинарном дереве?} Минимум может оказаться в любой ветви, а не в самой левой; тогда потребуется обход всех узлов.
+\minihead{Сложность.} O(h) времени и O(1) памяти, h -- высота BST.
+\reference{Семинар 13, слайды 34--39; алгоритм в hw4.cpp использует BST.}
+\tasktitle{5}{Сравнение двух бинарных деревьев}
+\minihead{Условие.} Проверить совпадение структуры и значений всех узлов двух деревьев.
+\begin{lstlisting}
+bool isSameTree(const TreeNode* a, const TreeNode* b)
+{
+    if (!a || !b)
+        return a == b;
+    return a->val == b->val && isSameTree(a->left, b->left)
+           && isSameTree(a->right, b->right);
+}
+\end{lstlisting}
+\minihead{Как объяснить.} Сопоставляем узлы на одинаковых позициях. Если оба nullptr, эта пара равна; если пуст только один -- деревья разные. Для непустых узлов проверяем значения и рекурсивно сравниваем левые поддеревья между собой, затем правые. В отличие от проверки симметрии ветви не перекрещиваются. При первом различии логическое \&\& прекращает вычисление.
+\minihead{Уточнение.} Рекурсия одновременно проверяет совпадение текущих узлов и обоих поддеревьев; первый конфликт завершает проверку.
+\minihead{Возможный вопрос.} \emph{Чем это отличается от проверки симметрии?} Здесь сравниваем левое с левым и правое с правым; при проверке зеркальности ветви перекрещиваются.
+\minihead{Сложность.} O(n) времени для одинаковых деревьев, O(h) памяти стека (для разных -- до первого отличия).
+\reference{Семинар 13, слайды 40--46.}
+
+
+\section*{Ключевые вопросы на устной защите}
+\textbf{1. Почему «два указателя» работает?} Покажи инвариант: какая часть массива, строки или списка уже обработана и почему исключённые элементы больше не могут улучшить ответ. Для Two Sum в сортированном массиве смещение указателя оправдано порядком значений; для «нулей в конец» граница всегда отделяет готовый префикс.
+
+\textbf{2. Что означает in-place?} Не выделяется структура размера n. Локальные указатели, индексы и фиктивный узел на стеке требуют O(1). Рекурсивный разворот списка использует O(n) памяти стека, хотя новых узлов не создаёт.
+
+\textbf{3. Как объяснять бинарный поиск по ответу?} Сформулируй монотонный предикат «достаточно ли времени t?», покажи допустимую правую границу и то, что каждое сравнение уменьшает поиск вдвое. Для корня поддерживай границы с квадратом, не выходящим за размер long long.
+
+\textbf{4. Как не перепутать дерево и BST?} Формулы 2i+1 и 2i+2 относятся к индексному хранению бинарного дерева. Поиск минимума по левым ссылкам и максимума по правым работает только при соблюдении инварианта BST.
+
+\textbf{5. Какие ограничения входа важны?} Отсортированность для двух указателей и удаления дублей; целочисленность и неотрицательность для корня; x,y>0 для ксероксов; выделение узлов через new для removeElements; байтовая (не Unicode) трактовка строк в groupAnagrams.
+
+\vspace{4pt}
+\textbf{Замечания о реализации.} В hw2.cpp тест на циклический список и повторное создание list при проверке середины не освобождают все выделенные узлы; сами функции задач при этом проходят тесты. В hw1.cpp moveEvenFirst сохраняет порядок чётных, но не гарантирует порядок нечётных. В hw4.cpp minDepth считает узлы на пути, а не рёбра. Эти детали стоит проговорить, если преподаватель уточнит требования.
+\end{document}

@@ -14,7 +14,7 @@ struct ListNode
         : val(value), next(nextNode) {}
 };
 
-// 0. does 1-linked list hav cycle?
+// 0. does 1-linked list have cycle?
 bool hasCycle(ListNode* head) {
     if (head == nullptr || head->next == nullptr) {
         return false;
