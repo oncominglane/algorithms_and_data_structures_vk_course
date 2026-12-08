@@ -1,1 +1,9 @@
 build/
+
+# LaTeX build files in notes
+/notes/*.aux
+/notes/*.fdb_latexmk
+/notes/*.fls
+/notes/*.log
+/notes/*.out
+/notes/*.synctex.gz
